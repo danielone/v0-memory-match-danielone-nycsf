@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils"
 
 interface MemoryCardProps {
   id: number
-  emoji: string
+  symbol: string
+  color: string
   isFlipped: boolean
   isMatched: boolean
   onClick: () => void
@@ -12,7 +13,8 @@ interface MemoryCardProps {
 }
 
 export function MemoryCard({
-  emoji,
+  symbol,
+  color,
   isFlipped,
   isMatched,
   onClick,
@@ -36,32 +38,60 @@ export function MemoryCard({
           (isFlipped || isMatched) && "[transform:rotateY(180deg)]"
         )}
       >
-        {/* Back of card (question mark) */}
+        {/* Back of card */}
         <div
           className={cn(
-            "absolute inset-0 flex items-center justify-center rounded-2xl",
-            "bg-primary text-primary-foreground",
-            "shadow-lg border-4 border-primary/80",
+            "absolute inset-0 flex items-center justify-center",
+            "bg-foreground",
+            "border-4 border-foreground",
             "[backface-visibility:hidden]",
-            "hover:scale-105 hover:shadow-xl transition-all duration-200",
+            "hover:bg-foreground/90 transition-colors duration-200",
             (isFlipped || isMatched) && "pointer-events-none"
           )}
         >
-          <span className="text-4xl md:text-5xl font-bold select-none">?</span>
+          <div className="w-6 h-6 md:w-8 md:h-8 bg-secondary rotate-45" />
         </div>
 
-        {/* Front of card (emoji) */}
+        {/* Front of card */}
         <div
           className={cn(
-            "absolute inset-0 flex items-center justify-center rounded-2xl",
-            "bg-card shadow-lg border-4",
+            "absolute inset-0 flex items-center justify-center",
+            "bg-card border-4 border-foreground",
             "[backface-visibility:hidden] [transform:rotateY(180deg)]",
-            isMatched
-              ? "border-accent bg-accent/10"
-              : "border-border"
+            isMatched && "opacity-60"
           )}
         >
-          <span className="text-4xl md:text-6xl select-none">{emoji}</span>
+          <div className={cn("flex items-center justify-center", color)}>
+            {symbol === "circle" && (
+              <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-current" />
+            )}
+            {symbol === "square" && (
+              <div className="w-10 h-10 md:w-14 md:h-14 bg-current" />
+            )}
+            {symbol === "triangle" && (
+              <div 
+                className="w-0 h-0 border-l-[24px] border-r-[24px] border-b-[42px] md:border-l-[32px] md:border-r-[32px] md:border-b-[56px] border-l-transparent border-r-transparent border-b-current"
+              />
+            )}
+            {symbol === "diamond" && (
+              <div className="w-10 h-10 md:w-12 md:h-12 bg-current rotate-45" />
+            )}
+            {symbol === "cross" && (
+              <div className="relative w-12 h-12 md:w-16 md:h-16">
+                <div className="absolute top-1/2 left-0 w-full h-3 md:h-4 bg-current -translate-y-1/2" />
+                <div className="absolute left-1/2 top-0 w-3 md:w-4 h-full bg-current -translate-x-1/2" />
+              </div>
+            )}
+            {symbol === "halfcircle" && (
+              <div className="w-12 h-6 md:w-16 md:h-8 bg-current rounded-t-full" />
+            )}
+            {symbol === "rectangle" && (
+              <div className="w-14 h-6 md:w-16 md:h-8 bg-current" />
+            )}
+            {symbol === "line" && (
+              <div className="w-14 h-3 md:w-16 md:h-4 bg-current rotate-45" />
+            )}
+          </div>
         </div>
       </div>
     </button>

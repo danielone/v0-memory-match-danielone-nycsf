@@ -3,13 +3,23 @@
 import { useState, useEffect, useCallback } from "react"
 import { MemoryCard } from "./memory-card"
 import { Button } from "@/components/ui/button"
-import { RotateCcw, Trophy, Zap } from "lucide-react"
+import { RotateCcw } from "lucide-react"
 
-const EMOJIS = ["🎨", "🎮", "🎵", "🎬", "🎪", "🎯", "🎲", "🎸"]
+const SHAPES = [
+  { symbol: "circle", color: "text-primary" },
+  { symbol: "square", color: "text-accent" },
+  { symbol: "triangle", color: "text-secondary" },
+  { symbol: "diamond", color: "text-primary" },
+  { symbol: "cross", color: "text-accent" },
+  { symbol: "halfcircle", color: "text-secondary" },
+  { symbol: "rectangle", color: "text-primary" },
+  { symbol: "line", color: "text-accent" },
+]
 
 interface Card {
   id: number
-  emoji: string
+  symbol: string
+  color: string
   isFlipped: boolean
   isMatched: boolean
 }
@@ -24,11 +34,12 @@ function shuffleArray<T>(array: T[]): T[] {
 }
 
 function createCards(): Card[] {
-  const pairs = [...EMOJIS, ...EMOJIS]
+  const pairs = [...SHAPES, ...SHAPES]
   const shuffled = shuffleArray(pairs)
-  return shuffled.map((emoji, index) => ({
+  return shuffled.map((shape, index) => ({
     id: index,
-    emoji,
+    symbol: shape.symbol,
+    color: shape.color,
     isFlipped: false,
     isMatched: false,
   }))
@@ -59,7 +70,7 @@ export function GameBoard() {
   }, [initializeGame])
 
   useEffect(() => {
-    if (matches === EMOJIS.length && matches > 0) {
+    if (matches === SHAPES.length && matches > 0) {
       setGameComplete(true)
       if (!bestScore || moves < bestScore) {
         setBestScore(moves)
@@ -75,7 +86,7 @@ export function GameBoard() {
       const firstCard = cards.find((c) => c.id === first)
       const secondCard = cards.find((c) => c.id === second)
 
-      if (firstCard && secondCard && firstCard.emoji === secondCard.emoji) {
+      if (firstCard && secondCard && firstCard.symbol === secondCard.symbol) {
         setTimeout(() => {
           setCards((prev) =>
             prev.map((card) =>
@@ -123,48 +134,48 @@ export function GameBoard() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-6 w-full max-w-lg mx-auto">
+    <div className="flex flex-col items-center gap-8 w-full max-w-lg mx-auto">
       {/* Stats Bar */}
-      <div className="flex items-center justify-between w-full bg-card rounded-2xl p-4 shadow-md border border-border">
-        <div className="flex items-center gap-2">
-          <Zap className="w-5 h-5 text-chart-4" />
-          <div className="text-sm">
-            <span className="text-muted-foreground">Moves</span>
-            <p className="font-bold text-lg text-foreground">{moves}</p>
-          </div>
+      <div className="flex items-center justify-between w-full border-4 border-foreground bg-card p-4">
+        <div className="flex flex-col items-center">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground font-mono">Moves</span>
+          <p className="font-black text-2xl text-foreground font-mono">{moves}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Trophy className="w-5 h-5 text-chart-4" />
-          <div className="text-sm">
-            <span className="text-muted-foreground">Best</span>
-            <p className="font-bold text-lg text-foreground">
-              {bestScore ?? "-"}
-            </p>
-          </div>
+        <div className="w-px h-12 bg-foreground" />
+        <div className="flex flex-col items-center">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground font-mono">Best</span>
+          <p className="font-black text-2xl text-foreground font-mono">
+            {bestScore ?? "--"}
+          </p>
         </div>
-        <div className="text-sm">
-          <span className="text-muted-foreground">Pairs</span>
-          <p className="font-bold text-lg text-foreground">
-            {matches}/{EMOJIS.length}
+        <div className="w-px h-12 bg-foreground" />
+        <div className="flex flex-col items-center">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground font-mono">Pairs</span>
+          <p className="font-black text-2xl text-foreground font-mono">
+            {matches}/{SHAPES.length}
           </p>
         </div>
       </div>
 
       {/* Game Complete Overlay */}
       {gameComplete && (
-        <div className="bg-accent/20 border-2 border-accent rounded-2xl p-6 text-center w-full animate-in fade-in zoom-in duration-300">
-          <h2 className="text-2xl font-bold text-foreground mb-2">
-            Congratulations!
+        <div className="bg-secondary border-4 border-foreground p-8 text-center w-full">
+          <h2 className="text-3xl font-black uppercase tracking-tight text-foreground mb-2">
+            Complete
           </h2>
-          <p className="text-muted-foreground mb-4">
-            You completed the game in <span className="font-bold text-primary">{moves}</span> moves!
+          <p className="text-muted-foreground font-mono mb-6">
+            Solved in <span className="font-bold text-foreground">{moves}</span> moves
             {bestScore === moves && (
-              <span className="block text-accent font-semibold mt-1">
-                New Best Score!
+              <span className="block text-primary font-bold uppercase mt-2">
+                New Record
               </span>
             )}
           </p>
-          <Button onClick={initializeGame} size="lg" className="gap-2">
+          <Button 
+            onClick={initializeGame} 
+            size="lg" 
+            className="gap-2 uppercase tracking-widest font-bold"
+          >
             <RotateCcw className="w-4 h-4" />
             Play Again
           </Button>
@@ -172,12 +183,13 @@ export function GameBoard() {
       )}
 
       {/* Card Grid */}
-      <div className="grid grid-cols-4 gap-3 w-full">
+      <div className="grid grid-cols-4 gap-2 md:gap-3 w-full">
         {cards.map((card) => (
           <MemoryCard
             key={card.id}
             id={card.id}
-            emoji={card.emoji}
+            symbol={card.symbol}
+            color={card.color}
             isFlipped={card.isFlipped}
             isMatched={card.isMatched}
             onClick={() => handleCardClick(card.id)}
@@ -191,10 +203,10 @@ export function GameBoard() {
         <Button
           onClick={initializeGame}
           variant="outline"
-          className="gap-2"
+          className="gap-2 uppercase tracking-widest font-bold border-2"
         >
           <RotateCcw className="w-4 h-4" />
-          New Game
+          Reset
         </Button>
       )}
     </div>
