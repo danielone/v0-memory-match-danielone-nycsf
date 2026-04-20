@@ -3,23 +3,21 @@
 import { useState, useEffect, useCallback } from "react"
 import { MemoryCard } from "./memory-card"
 import { Button } from "@/components/ui/button"
-import { RotateCcw } from "lucide-react"
 
 const SHAPES = [
-  { symbol: "circle", color: "text-primary" },
-  { symbol: "square", color: "text-accent" },
-  { symbol: "triangle", color: "text-secondary" },
-  { symbol: "diamond", color: "text-primary" },
-  { symbol: "cross", color: "text-accent" },
-  { symbol: "halfcircle", color: "text-secondary" },
-  { symbol: "rectangle", color: "text-primary" },
-  { symbol: "line", color: "text-accent" },
+  { symbol: "circle" },
+  { symbol: "square" },
+  { symbol: "triangle" },
+  { symbol: "diamond" },
+  { symbol: "cross" },
+  { symbol: "halfcircle" },
+  { symbol: "rectangle" },
+  { symbol: "line" },
 ]
 
 interface Card {
   id: number
   symbol: string
-  color: string
   isFlipped: boolean
   isMatched: boolean
 }
@@ -39,7 +37,6 @@ function createCards(): Card[] {
   return shuffled.map((shape, index) => ({
     id: index,
     symbol: shape.symbol,
-    color: shape.color,
     isFlipped: false,
     isMatched: false,
   }))
@@ -98,7 +95,7 @@ export function GameBoard() {
           setMatches((m) => m + 1)
           setFlippedCards([])
           setIsChecking(false)
-        }, 500)
+        }, 400)
       } else {
         setTimeout(() => {
           setCards((prev) =>
@@ -110,7 +107,7 @@ export function GameBoard() {
           )
           setFlippedCards([])
           setIsChecking(false)
-        }, 1000)
+        }, 800)
       }
     }
   }, [flippedCards, cards])
@@ -134,62 +131,58 @@ export function GameBoard() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-8 w-full max-w-lg mx-auto">
-      {/* Stats Bar */}
-      <div className="flex items-center justify-between w-full border-4 border-foreground bg-card p-4">
-        <div className="flex flex-col items-center">
-          <span className="text-xs uppercase tracking-widest text-muted-foreground font-mono">Moves</span>
-          <p className="font-black text-2xl text-foreground font-mono">{moves}</p>
+    <div className="flex flex-col items-center gap-12 w-full max-w-md mx-auto">
+      {/* Stats */}
+      <div className="flex items-center justify-center gap-12 w-full">
+        <div className="text-center">
+          <p className="text-3xl font-light text-foreground tracking-tight">{moves}</p>
+          <span className="text-xs text-muted-foreground tracking-wide">moves</span>
         </div>
-        <div className="w-px h-12 bg-foreground" />
-        <div className="flex flex-col items-center">
-          <span className="text-xs uppercase tracking-widest text-muted-foreground font-mono">Best</span>
-          <p className="font-black text-2xl text-foreground font-mono">
-            {bestScore ?? "--"}
+        <div className="w-px h-8 bg-border" />
+        <div className="text-center">
+          <p className="text-3xl font-light text-foreground tracking-tight">
+            {bestScore ?? "—"}
           </p>
+          <span className="text-xs text-muted-foreground tracking-wide">best</span>
         </div>
-        <div className="w-px h-12 bg-foreground" />
-        <div className="flex flex-col items-center">
-          <span className="text-xs uppercase tracking-widest text-muted-foreground font-mono">Pairs</span>
-          <p className="font-black text-2xl text-foreground font-mono">
-            {matches}/{SHAPES.length}
+        <div className="w-px h-8 bg-border" />
+        <div className="text-center">
+          <p className="text-3xl font-light text-foreground tracking-tight">
+            {matches}<span className="text-muted-foreground">/{SHAPES.length}</span>
           </p>
+          <span className="text-xs text-muted-foreground tracking-wide">pairs</span>
         </div>
       </div>
 
-      {/* Game Complete Overlay */}
+      {/* Game Complete */}
       {gameComplete && (
-        <div className="bg-secondary border-4 border-foreground p-8 text-center w-full">
-          <h2 className="text-3xl font-black uppercase tracking-tight text-foreground mb-2">
+        <div className="text-center py-8 border-t border-b border-border w-full">
+          <p className="text-lg font-light text-foreground mb-1">
             Complete
-          </h2>
-          <p className="text-muted-foreground font-mono mb-6">
-            Solved in <span className="font-bold text-foreground">{moves}</span> moves
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            {moves} moves
             {bestScore === moves && (
-              <span className="block text-primary font-bold uppercase mt-2">
-                New Record
-              </span>
+              <span className="text-primary ml-2">New best</span>
             )}
           </p>
           <Button 
             onClick={initializeGame} 
-            size="lg" 
-            className="gap-2 uppercase tracking-widest font-bold"
+            variant="outline"
+            className="text-sm tracking-wide"
           >
-            <RotateCcw className="w-4 h-4" />
-            Play Again
+            Play again
           </Button>
         </div>
       )}
 
       {/* Card Grid */}
-      <div className="grid grid-cols-4 gap-2 md:gap-3 w-full">
+      <div className="grid grid-cols-4 gap-3 w-full">
         {cards.map((card) => (
           <MemoryCard
             key={card.id}
             id={card.id}
             symbol={card.symbol}
-            color={card.color}
             isFlipped={card.isFlipped}
             isMatched={card.isMatched}
             onClick={() => handleCardClick(card.id)}
@@ -198,16 +191,14 @@ export function GameBoard() {
         ))}
       </div>
 
-      {/* Reset Button */}
+      {/* Reset */}
       {!gameComplete && (
-        <Button
+        <button
           onClick={initializeGame}
-          variant="outline"
-          className="gap-2 uppercase tracking-widest font-bold border-2"
+          className="text-xs text-muted-foreground hover:text-foreground transition-colors tracking-wide"
         >
-          <RotateCcw className="w-4 h-4" />
           Reset
-        </Button>
+        </button>
       )}
     </div>
   )
